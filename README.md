@@ -2,6 +2,8 @@
 
 A browser extension for Chrome and Edge that fills every new tab with a freshly generated color palette.
 
+![A new tab showing five named colors with their hex codes](screenshot.png)
+
 Palettes are generated locally. The extension asks for no permissions and makes no network requests.
 
 ## Install
@@ -44,3 +46,7 @@ Saved palettes and settings are stored in the browser's local storage for the ex
 - `newtab.html`, `newtab.css`: page and styles
 
 Fresh Swatch is an independent project and is not affiliated with Coolors.
+
+## License
+
+[MIT](LICENSE)
