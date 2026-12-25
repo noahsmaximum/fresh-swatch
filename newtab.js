@@ -356,22 +356,69 @@ function resetSliders() {
   for (const id of ['hue', 'chroma', 'lightness']) $(id).value = 0;
 }
 
-// Leaves the old palette on top and lets a wave carry it away.
-function wash() {
-  document.querySelector('.wash')?.remove();
+const SPREAD_MS = 900;
+const SPREAD_FRAMES = 24;
+const BLOB_POINTS = 14;
+const RIM_WIDTH = 28;
+let origin = null; // Where the last click was, or null after a key press.
+
+// A closed curve through points around (x, y). Slow sine waves push the radius in and
+// out by up to 17%, and turning them over time makes the shape shift as it grows.
+function blobPath(x, y, radius, waves, time) {
+  const points = Array.from({ length: BLOB_POINTS }, (_, i) => {
+    const angle = 2 * Math.PI * i / BLOB_POINTS;
+    const wobble = waves.reduce(
+      (sum, { lobes, size, phase, speed }) => sum + size * Math.sin(lobes * angle + phase + speed * time),
+      1,
+    );
+    return [x + radius * wobble * Math.cos(angle), y + radius * wobble * Math.sin(angle)];
+  });
+  const at = (i) => points[(i + BLOB_POINTS) % BLOB_POINTS];
+  const pair = ([px, py]) => `${px.toFixed(1)} ${py.toFixed(1)}`;
+  // Catmull-Rom spline, written as cubic curves.
+  const curves = points.map((start, i) => {
+    const [before, end, after] = [at(i - 1), at(i + 1), at(i + 2)];
+    const first = start.map((v, k) => v + (end[k] - before[k]) / 6);
+    const second = end.map((v, k) => v - (after[k] - start[k]) / 6);
+    return `C${pair(first)} ${pair(second)} ${pair(end)}`;
+  });
+  return `M${pair(points[0])}${curves.join('')}Z`;
+}
+
+// Keeps the old palette on top and opens a growing hole in it, from the click point.
+function spread() {
+  document.querySelector('.spread')?.remove();
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const { innerWidth: width, innerHeight: height } = window;
+  const { x, y } = origin ?? { x: width / 2, y: height / 2 };
+  // Far enough for even the most dented side to pass the farthest corner.
+  const reach = Math.hypot(Math.max(x, width - x), Math.max(y, height - y)) / 0.8;
+  const waves = [[2, 0.08], [3, 0.06], [5, 0.03]].map(([lobes, size]) => ({
+    lobes, size, phase: random(0, 2 * Math.PI), speed: random(-2.5, 2.5),
+  }));
+
+  const holes = [];
+  const rims = [];
+  for (let i = 0; i <= SPREAD_FRAMES; i++) {
+    const time = i / SPREAD_FRAMES;
+    const radius = reach * (time + time * time * (3 - 2 * time)) / 2;
+    const inner = blobPath(x, y, radius, waves, time);
+    const outer = blobPath(x, y, radius + RIM_WIDTH * Math.min(1, 4 * time), waves, time);
+    holes.push({ clipPath: `path(evenodd, "M0 0H${width}V${height}H0Z${inner}")` });
+    rims.push({ clipPath: `path(evenodd, "${outer}${inner}")` });
+  }
+
   const old = $('palette').cloneNode(true);
   old.removeAttribute('id');
-  old.classList.add('old');
-  const layer = element('div', { className: 'wash', inert: true }, old, element('div', { className: 'foam' }));
-  old.addEventListener('animationend', (event) => {
-    if (event.target === old) layer.remove();
-  });
+  const rim = element('div', { className: 'rim' });
+  const layer = element('div', { className: 'spread', inert: true }, old, rim);
   $('palette').after(layer);
+  rim.animate(rims, { duration: SPREAD_MS, fill: 'forwards' });
+  old.animate(holes, { duration: SPREAD_MS, fill: 'forwards' }).onfinish = () => layer.remove();
 }
 
 function change(newColors, newHarmony = harmony) {
-  wash();
+  spread();
   remember();
   colors = newColors;
   harmony = newHarmony;
@@ -388,7 +435,7 @@ function next() {
 
 function back() {
   if (!history.length) return;
-  wash();
+  spread();
   const previous = history.pop();
   ({ colors, harmony } = previous);
   previous.locked.forEach((value, i) => { locked[i] = value; });
@@ -493,6 +540,16 @@ $('save').addEventListener('click', save);
 $('copy').addEventListener('click', copyAll);
 $('css').addEventListener('click', copyCss);
 $('more').addEventListener('beforetoggle', renderSaved);
+
+// These run before the buttons' own handlers, so the origin is set in time.
+document.addEventListener('keydown', () => { origin = null; }, true);
+document.addEventListener('click', (event) => {
+  // Pressing Enter on a button also counts as a click, but has no position.
+  const box = event.target.getBoundingClientRect();
+  origin = event.detail > 0
+    ? { x: event.clientX, y: event.clientY }
+    : { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}, true);
 
 document.addEventListener('keydown', (event) => {
   if (event.metaKey || event.ctrlKey || event.altKey || event.target.matches('select')) return;

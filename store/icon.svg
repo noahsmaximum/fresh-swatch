@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <clipPath id="tile"><rect width="96" height="96" rx="22"/></clipPath>
+    <clipPath id="wave"><path d="M-20 -20V60Q52 62 116 34V-20Z"/></clipPath>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#0B1826" flood-opacity="0.6"/>
+    </filter>
+    <linearGradient id="shade" x2="0" y2="1">
+      <stop stop-color="#0B1826" stop-opacity="0"/>
+      <stop offset="1" stop-color="#0B1826" stop-opacity=".24"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(16 16) scale(1.00000)" clip-path="url(#tile)">
+    <path fill="#8FB3A6" d="M0 0h32v96H0z"/><path fill="#3F7078" d="M32 0h32v96H32z"/><path fill="#22384F" d="M64 0h32v96H64z"/>
+    <g filter="url(#shadow)"><g clip-path="url(#wave)"><path fill="#F4E4C9" d="M-20 -20h52v116h-52z"/><path fill="#E3A587" d="M32 -20h32v116H32z"/><path fill="#B9655A" d="M64 -20h52v116H64z"/></g></g>
+    <path fill="url(#shade)" d="M0 0h96v96H0z"/>
+  </g>
+</svg>

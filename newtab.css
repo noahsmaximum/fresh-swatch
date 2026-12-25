@@ -1,6 +1,6 @@
 * { box-sizing: border-box; margin: 0; }
 
-:root { --panel: #17171a; --raised: #3a3a40; }
+:root { --panel: #17171a; --key: #2d2d33; --raised: #4a4a53; }
 
 body {
   height: 100vh;
@@ -77,20 +77,25 @@ nav {
 nav div {
   width: 0;
   display: flex;
-  justify-content: space-between;
+  gap: 4px;
   overflow: hidden;
   opacity: 0;
-  transition: width .3s cubic-bezier(.2, .8, .2, 1), opacity .2s;
+  transition: width .3s cubic-bezier(.2, .8, .2, 1), margin .3s, opacity .2s;
 }
-nav:hover div, nav:has(:focus-visible, select:focus) div, body:has(#more:popover-open) nav div {
-  width: 285px;
+nav:is(:hover, :has(:focus-visible, select:focus)) div, body:has(#more:popover-open) nav div {
+  width: 290px;
+  margin: 0 4px;
   opacity: 1;
 }
 nav button, nav select, .row > * { flex: none; padding: 9px 14px; border-radius: 99px; white-space: nowrap; }
-nav select { appearance: none; width: 210px; text-overflow: ellipsis; }
+nav button, nav select { text-align: center; transition: background-color .15s; }
+nav div > * { flex: 1 0 auto; }
+nav select { appearance: none; width: 212px; text-align-last: center; text-overflow: ellipsis; }
 nav #strength { width: 100px; }
+/* Each option gets its own tile once the bar is open. */
+nav:is(:hover, :has(:focus-visible, select:focus)) :is(button, select), body:has(#more:popover-open) nav :is(button, select) { background: var(--key); }
 nav option { background: var(--panel); }
-nav :is(button, select):hover:not(:disabled), #more button:hover, #more a:hover { background: var(--raised); }
+body nav :is(button, select):hover:not(:disabled), body:has(#more:popover-open) nav [popovertarget], #more button:hover, #more a:hover { background: var(--raised); }
 nav :disabled { color: #8c8c94; cursor: default; }
 
 #more {
@@ -132,20 +137,10 @@ nav :disabled { color: #8c8c94; cursor: default; }
 
 .clean nav, .clean .tools { display: none; }
 
-/* The old palette and the foam share a mask size and motion, so they move as one wave.
-   At 100% the wave is off the left edge, and at -333.33% it is off the right one. */
-.wash, .wash > * { position: fixed; inset: 0; pointer-events: none; }
-.wash { z-index: 1; }
-.wash > * { mask: no-repeat 100% 0 / 130% 100%; animation: wash .95s cubic-bezier(.45, .05, .35, 1) forwards; }
-.old {
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1300 1000' preserveAspectRatio='none'%3E%3Cpath d='M150 0C250 160 70 300 160 480S50 760 150 1000H1300V0Z'/%3E%3C/svg%3E");
-}
-.foam {
-  background: #fff;
-  opacity: .5;
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1300 1000' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23000'%3E%3Cpath stroke-width='16' d='M150 0C250 160 70 300 160 480S50 760 150 1000'/%3E%3Cpath stroke-width='34' stroke-opacity='.45' d='M128 0C226 170 44 310 136 490S30 770 126 1000'/%3E%3Cpath stroke-width='50' stroke-opacity='.2' d='M96 0C190 180 20 320 104 500S10 780 94 1000'/%3E%3C/g%3E%3C/svg%3E");
-}
-@keyframes wash { to { mask-position: -333.33% 0; } }
+/* Sits over the new palette while a hole grows in it. The rim follows the hole's edge. */
+.spread, .spread > * { position: fixed; inset: 0; pointer-events: none; }
+.spread { z-index: 1; }
+.rim { background: #fff; opacity: .4; }
 
 @media (max-width: 900px) {
   .bands { flex-direction: column; }
@@ -155,9 +150,9 @@ nav :disabled { color: #8c8c94; cursor: default; }
   .ramp { flex-direction: row; }
   .ramp button { padding: 0; font-size: 0; }
   nav { flex-direction: column; align-items: center; }
-  nav div { height: 0; transition-property: width, height, opacity; }
-  nav:hover div, nav:has(:focus-visible, select:focus) div, body:has(#more:popover-open) nav div { height: 37px; }
-  #more { top: 146px; max-width: calc(100vw - 20px); max-height: calc(100vh - 156px); }
+  nav div { height: 0; transition-property: width, height, margin, opacity; }
+  nav:is(:hover, :has(:focus-visible, select:focus)) div, body:has(#more:popover-open) nav div { height: 37px; margin: 4px; }
+  #more { top: 160px; max-width: calc(100vw - 20px); max-height: calc(100vh - 170px); }
   #status { top: auto; left: auto; right: 10px; bottom: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
