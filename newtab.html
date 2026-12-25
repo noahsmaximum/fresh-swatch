@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>New Tab</title>
+  <link rel="stylesheet" href="newtab.css">
+</head>
+<body>
+  <main id="palette" class="bands" aria-label="Color palette"></main>
+  <nav aria-label="Palette actions">
+    <div>
+      <button id="back" title="Left arrow">Back</button>
+      <select id="harmony" aria-label="Color harmony"></select>
+    </div>
+    <button id="next" title="Space">New palette</button>
+    <div>
+      <select id="strength" aria-label="Color strength">
+        <option value="calm">Calm</option>
+        <option value="balanced">Balanced</option>
+        <option value="vivid">Vivid</option>
+      </select>
+      <button id="save" title="S">Save</button>
+      <button popovertarget="more">More</button>
+    </div>
+  </nav>
+  <aside id="more" popover aria-label="More options">
+    <h2>Adjust</h2>
+    <label>Hue <input id="hue" type="range" min="-180" max="180" value="0"></label>
+    <label>Strength <input id="chroma" type="range" min="-100" max="100" value="0"></label>
+    <label>Lightness <input id="lightness" type="range" min="-25" max="25" value="0"></label>
+    <h2>Export</h2>
+    <div class="row">
+      <button id="copy" title="C">Copy all</button>
+      <button id="css">Copy CSS</button>
+      <a id="open">Open in Coolors</a>
+    </div>
+    <h2>Saved</h2>
+    <p id="no-saved">Press S to save a palette.</p>
+    <ul id="saved"></ul>
+    <p>Press H to hide or show the controls.</p>
+  </aside>
+  <div id="status" role="status"></div>
+  <script src="names.js"></script>
+  <script src="newtab.js"></script>
+</body>
+</html>

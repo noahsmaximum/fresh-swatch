@@ -1,0 +1,7 @@
+{
+  "manifest_version": 3,
+  "name": "Fresh Swatch",
+  "version": "1.3.0",
+  "description": "Fills every new tab with a freshly generated color palette.",
+  "chrome_url_overrides": { "newtab": "newtab.html" }
+}
